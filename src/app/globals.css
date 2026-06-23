@@ -7,7 +7,48 @@
 
 @layer base {
   body {
-    background-color: var(--color-slate-950);
-    color: var(--color-slate-50);
+    background-color: var(--color-zinc-950);
+    color: var(--color-zinc-50);
   }
+}
+
+
+* {
+  -webkit-tap-highlight-color: transparent;
+}
+
+.recharts-wrapper, 
+.recharts-wrapper *, 
+.recharts-surface, 
+.recharts-layer, 
+.recharts-sector, 
+.recharts-pie-sector, 
+.recharts-active-shape, 
+.recharts-legend-item, 
+.recharts-tooltip-wrapper {
+  outline: none !important;
+}
+
+/* Recharts adds a default 'active' shape to pie slices when clicked/hovered that sometimes relies on standard strokes. Let's make sure it doesn't cause glitches. */
+.recharts-pie-sector:focus {
+  outline: none !important;
+}
+
+/* Fix Recharts focus outlines */
+.recharts-wrapper,
+.recharts-surface,
+.recharts-layer,
+.recharts-pie-sector,
+.recharts-pie,
+.recharts-sector,
+.recharts-bar-rectangle,
+.recharts-active-dot,
+.recharts-dot {
+  outline: none !important;
+}
+
+svg:focus,
+path:focus,
+g:focus {
+  outline: none !important;
 }

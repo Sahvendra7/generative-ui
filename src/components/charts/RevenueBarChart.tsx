@@ -14,19 +14,19 @@ interface Props {
 export default function RevenueBarChart({ data, title, onDrillDown }: Props) {
   return (
     <div className="w-full">
-      <h3 className="text-slate-200 font-semibold text-lg mb-6 tracking-wide">{title}</h3>
+      <h3 className="text-slate-100 text-shadow-sm font-semibold text-lg mb-6 tracking-wide">{title}</h3>
       <ResponsiveContainer width="100%" height={350}>
         <BarChart data={data} margin={{ top: 10, right: 10, left: 0, bottom: 60 }}>
           <defs>
             <linearGradient id="colorRevenueBar" x1="0" y1="0" x2="0" y2="1">
-              <stop offset="5%" stopColor="#818cf8" stopOpacity={1}/>
-              <stop offset="95%" stopColor="#4f46e5" stopOpacity={0.8}/>
+              <stop offset="5%" stopColor="#34d399" stopOpacity={1}/>
+              <stop offset="95%" stopColor="#0f766e" stopOpacity={0.8}/>
             </linearGradient>
           </defs>
-          <CartesianGrid strokeDasharray="3 3" stroke="#334155" vertical={false} />
+          <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.05)" vertical={false} />
           <XAxis 
             dataKey="name" 
-            tick={{ fill: '#94a3b8', fontSize: 12 }} 
+            tick={{ fill: '#a1a1aa', fontSize: 12 }} 
             axisLine={false} 
             tickLine={false} 
             interval={0} 
@@ -34,12 +34,12 @@ export default function RevenueBarChart({ data, title, onDrillDown }: Props) {
             textAnchor="end"
             height={60}
           />
-          <YAxis tick={{ fill: '#94a3b8', fontSize: 12 }} axisLine={false} tickLine={false} tickFormatter={(value) => `$${(value/1000)}k`} />
+          <YAxis tick={{ fill: '#a1a1aa', fontSize: 12 }} axisLine={false} tickLine={false} tickFormatter={(value) => `$${(value/1000)}k`} />
           <Tooltip 
             formatter={(value) => [`$${(value ?? 0).toLocaleString()}`, 'Revenue']}
-            contentStyle={{ backgroundColor: '#0f172a', borderColor: '#334155', borderRadius: '8px', color: '#f8fafc' }}
-            itemStyle={{ color: '#818cf8' }}
-          />
+            contentStyle={{ backgroundColor: 'rgba(2, 6, 23, 0.7)', backdropFilter: 'blur(12px)', borderColor: 'rgba(255,255,255,0.1)', borderRadius: '12px', color: '#f8fafc', boxShadow: '0 8px 32px rgba(0, 0, 0, 0.4)' }}
+            itemStyle={{ color: '#34d399', fontWeight: 600 }}
+           cursor={{ fill: 'rgba(16, 185, 129, 0.1)' }} />
           <Legend wrapperStyle={{ paddingTop: '20px' }} />
           <Bar 
             dataKey="revenue" 

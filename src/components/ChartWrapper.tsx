@@ -33,7 +33,7 @@ export default function ChartWrapper({ children, data, filename = 'chart' }: Pro
 
   const downloadPNG = async () => {
     if (!chartRef.current) return;
-    const canvas = await html2canvas(chartRef.current, { backgroundColor: '#0f172a' });
+    const canvas = await html2canvas(chartRef.current, { backgroundColor: '#09090b' });
     const url = canvas.toDataURL('image/png');
     const link = document.createElement('a');
     link.setAttribute('href', url);
@@ -44,24 +44,24 @@ export default function ChartWrapper({ children, data, filename = 'chart' }: Pro
   };
 
   return (
-    <div className="relative group bg-slate-900 border border-slate-800 rounded-2xl p-6 shadow-sm mt-2">
+    <div className="relative group bg-zinc-900/40 border border-zinc-800/60 rounded-2xl p-6 shadow-sm mt-2 backdrop-blur-md">
       <div className="absolute top-4 right-4 z-10 flex gap-2 opacity-0 group-hover:opacity-100 transition-opacity duration-300">
         <button
           onClick={downloadCSV}
-          className="p-2 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded-lg shadow-sm border border-slate-700 transition-colors"
+          className="p-2 bg-zinc-800 hover:bg-zinc-700 text-zinc-300 rounded-lg shadow-sm border border-zinc-700 transition-colors"
           title="Download CSV"
         >
           <Download className="w-4 h-4" />
         </button>
         <button
           onClick={downloadPNG}
-          className="p-2 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded-lg shadow-sm border border-slate-700 transition-colors"
+          className="p-2 bg-zinc-800 hover:bg-zinc-700 text-zinc-300 rounded-lg shadow-sm border border-zinc-700 transition-colors"
           title="Export PNG"
         >
           <ImageIcon className="w-4 h-4" />
         </button>
       </div>
-      <div ref={chartRef} className="pt-2 rounded-xl bg-slate-900 overflow-hidden">
+      <div ref={chartRef} className="pt-2 rounded-xl bg-transparent overflow-hidden">
         {children}
       </div>
     </div>
