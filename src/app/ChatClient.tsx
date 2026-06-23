@@ -4,7 +4,7 @@ import { useChat } from '@ai-sdk/react';
 import { UIMessage } from 'ai';
 import { useState, useRef, useEffect, useCallback } from 'react';
 import ChatMessage from '@/components/ChatMessage';
-import { Send, Sparkles, BarChart3, TrendingUp, PieChart, Activity, Trash2, BrainCircuit } from 'lucide-react';
+import { Send, Hexagon, BarChart3, TrendingUp, PieChart, Activity, Trash2, BrainCircuit } from 'lucide-react';
 
 const SUGGESTIONS = [
   { text: 'Show revenue by product', icon: <BarChart3 className="w-4 h-4" /> },
@@ -15,6 +15,12 @@ const SUGGESTIONS = [
 
 export default function ChatClient({ initialMessages }: { initialMessages: UIMessage[] }) {
   const [generateInsights, setGenerateInsights] = useState(false);
+  const generateInsightsRef = useRef(false);
+  
+  useEffect(() => {
+    generateInsightsRef.current = generateInsights;
+  }, [generateInsights]);
+
   const { messages, setMessages, sendMessage, status, error } = useChat({ 
     id: 'default-session',
     messages: initialMessages,
@@ -29,6 +35,11 @@ export default function ChatClient({ initialMessages }: { initialMessages: UIMes
   const lastMessagesLength = useRef(0);
 
   const isLoading = status === 'streaming' || status === 'submitted';
+  const isLoadingRef = useRef(isLoading);
+  
+  useEffect(() => {
+    isLoadingRef.current = isLoading;
+  }, [isLoading]);
 
   useEffect(() => {
     messagesEndRef.current?.scrollIntoView({ behavior: "smooth" });
@@ -68,12 +79,14 @@ export default function ChatClient({ initialMessages }: { initialMessages: UIMes
   };
 
   const handleSuggestion = (suggestion: string) => {
+    if (isLoading) return;
     sendMessage({ text: generateInsights ? `[INSIGHTS_ON] ${suggestion}` : suggestion });
   };
 
   const handleAppend = useCallback((msg: { text: string }) => {
-    sendMessage({ text: generateInsights ? `[INSIGHTS_ON] ${msg.text}` : msg.text });
-  }, [sendMessage, generateInsights]);
+    if (isLoadingRef.current) return;
+    sendMessage({ text: generateInsightsRef.current ? `[INSIGHTS_ON] ${msg.text}` : msg.text });
+  }, [sendMessage]);
 
   const handleClearHistory = async () => {
     // Optimistically clear UI immediately
@@ -95,8 +108,9 @@ export default function ChatClient({ initialMessages }: { initialMessages: UIMes
       {/* Premium Header */}
       <header className="sticky top-0 z-50 bg-slate-950/80 backdrop-blur-2xl border-b border-white/5 px-6 py-4 flex items-center justify-between">
         <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-xl bg-slate-900/80 border border-white/10 flex items-center justify-center shadow-lg shadow-emerald-500/10 backdrop-blur-xl">
-            <Sparkles className="text-emerald-400 w-5 h-5" />
+          <div className="relative w-10 h-10 rounded-xl bg-gradient-to-br from-slate-800 to-slate-900 border border-emerald-500/30 flex items-center justify-center shadow-[0_0_20px_rgba(16,185,129,0.2)] backdrop-blur-xl group overflow-hidden">
+            <div className="absolute inset-0 bg-emerald-500/10 rounded-xl opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
+            <Hexagon className="text-emerald-400 w-5 h-5 drop-shadow-[0_0_8px_rgba(52,211,153,0.8)] relative z-10" />
           </div>
           <div>
             <h1 className="text-xl font-bold text-zinc-100 font-heading tracking-tight">SalesData AI</h1>
@@ -121,7 +135,7 @@ export default function ChatClient({ initialMessages }: { initialMessages: UIMes
           <div className="flex flex-col items-center justify-center flex-1 gap-10 mt-12 animate-in fade-in slide-in-from-bottom-8 duration-700">
             <div className="text-center space-y-4">
               <h2 className="text-4xl font-bold font-heading text-slate-100 tracking-tight">
-                Unlock insights with <span className="bg-clip-text text-transparent bg-gradient-to-r from-emerald-400 to-teal-400">Generative AI</span>
+                Unlock insights with <span className="bg-clip-text text-transparent bg-gradient-to-r from-emerald-300 via-teal-400 to-emerald-500 drop-shadow-[0_0_15px_rgba(52,211,153,0.3)]">Generative AI</span>
               </h2>
               <p className="text-zinc-400 text-lg max-w-xl mx-auto">
                 Ask any question about your sales data and instantly receive interactive, AI-generated visualizations.
@@ -133,7 +147,7 @@ export default function ChatClient({ initialMessages }: { initialMessages: UIMes
                 <button
                   key={i}
                   onClick={() => handleSuggestion(s.text)}
-                  className="group flex items-center gap-4 bg-slate-900/40 hover:bg-slate-800/60 border border-white/5 hover:border-emerald-500/40 text-slate-300 px-5 py-4 rounded-2xl transition-all duration-300 text-left backdrop-blur-md hover:scale-[1.02] shadow-sm hover:shadow-emerald-500/10"
+                  className="group flex items-center gap-4 bg-slate-900/40 hover:bg-slate-800/80 border border-white/5 hover:border-emerald-500/50 text-slate-300 px-5 py-4 rounded-2xl transition-all duration-300 text-left backdrop-blur-md hover:-translate-y-1 hover:shadow-[0_8px_30px_rgba(16,185,129,0.15)] relative overflow-hidden"
                 >
                   <div className="p-2 rounded-lg bg-slate-800/80 group-hover:bg-emerald-500/20 group-hover:text-emerald-400 transition-colors border border-white/5 group-hover:border-emerald-500/20">
                     {s.icon}
@@ -151,7 +165,7 @@ export default function ChatClient({ initialMessages }: { initialMessages: UIMes
 
         {isLoading && (
           <div className="flex items-center gap-3 animate-in fade-in duration-300 text-slate-400 py-4">
-            <Sparkles className="w-5 h-5 animate-pulse text-emerald-400" />
+            <Hexagon className="w-5 h-5 animate-pulse text-emerald-400" />
             <span className="text-sm font-medium tracking-wide">Generating insights...</span>
           </div>
         )}
@@ -177,7 +191,7 @@ export default function ChatClient({ initialMessages }: { initialMessages: UIMes
                 />
               </label>
             </div>
-            <div className="group relative flex items-center bg-slate-900/60 backdrop-blur-2xl border border-white/10 focus-within:border-emerald-500/50 focus-within:ring-2 focus-within:ring-emerald-500/20 rounded-full shadow-2xl transition-all duration-300">
+            <div className="group relative flex items-center bg-slate-900/80 backdrop-blur-3xl border border-white/10 focus-within:border-emerald-500/60 focus-within:ring-4 focus-within:ring-emerald-500/10 rounded-full shadow-[0_8px_40px_rgba(0,0,0,0.4)] transition-all duration-500">
               <input
                 value={input}
                 onChange={(e) => setInput(e.target.value)}
@@ -187,7 +201,7 @@ export default function ChatClient({ initialMessages }: { initialMessages: UIMes
               <button
                 type="submit"
                 disabled={isLoading || !input.trim()}
-                className="m-2 bg-gradient-to-br from-emerald-500 to-teal-600 hover:from-emerald-400 hover:to-teal-500 text-white p-3 rounded-full transition-all disabled:opacity-50 disabled:hover:from-emerald-500 disabled:hover:to-teal-600 flex items-center justify-center shadow-lg shadow-emerald-500/25"
+                className="m-2 relative overflow-hidden bg-gradient-to-br from-emerald-500 to-teal-600 hover:from-emerald-400 hover:to-teal-500 text-white p-3 rounded-full transition-all disabled:opacity-50 disabled:hover:from-emerald-500 disabled:hover:to-teal-600 flex items-center justify-center shadow-[0_0_20px_rgba(16,185,129,0.3)] hover:shadow-[0_0_25px_rgba(16,185,129,0.5)] hover:scale-105 active:scale-95"
               >
                 <Send className="w-5 h-5" />
               </button>

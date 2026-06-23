@@ -439,22 +439,19 @@ export async function POST(req: Request) {
     onFinish: async (event) => {
       // === CACHE MISS WRITE LOGIC ===
       try {
-        const fs = require('fs');
-        const log = (msg: string) => fs.appendFileSync('cache-log.txt', msg + '\\n');
-        
-        log("=== onFinish TRIGGERED ===");
-        log("promptText: " + promptText);
-        log("embedding length: " + embedding.length);
-        log("toolCalls count: " + event.toolCalls?.length);
-        log("toolResults count: " + event.toolResults?.length);
+        console.log("=== onFinish TRIGGERED ===");
+        console.log("promptText: " + promptText);
+        console.log("embedding length: " + embedding.length);
+        console.log("toolCalls count: " + event.toolCalls?.length);
+        console.log("toolResults count: " + event.toolResults?.length);
         
         if (embedding.length > 0 && promptText && event.toolCalls?.length > 0 && event.toolResults?.length > 0) {
           const firstTool = event.toolCalls[0] as any;
           const firstResult = event.toolResults[0] as any;
           const toolResultData = firstResult?.output || firstResult?.result;
           
-          log("toolName: " + firstTool?.toolName);
-          log("has toolResultData: " + !!toolResultData);
+          console.log("toolName: " + firstTool?.toolName);
+          console.log("has toolResultData: " + !!toolResultData);
 
           if (firstTool && toolResultData) {
              const toolArgs = firstTool.args || firstTool.input || {};
@@ -462,13 +459,11 @@ export async function POST(req: Request) {
                 'INSERT INTO semantic_cache (prompt, embedding, tool_name, tool_args, tool_result) VALUES ($1, $2, $3, $4, $5)',
                 [promptText, JSON.stringify(embedding), firstTool.toolName, JSON.stringify(toolArgs), JSON.stringify(toolResultData)]
              );
-             log("CACHE SAVED for prompt: " + promptText);
+             console.log("CACHE SAVED for prompt: " + promptText);
           }
         }
       } catch (e: any) {
         console.error("Error saving to semantic cache:", e);
-        const fs = require('fs');
-        fs.appendFileSync('cache-log.txt', "ERROR: " + e.message + '\\n');
       }
     }
   });

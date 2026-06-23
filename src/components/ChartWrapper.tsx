@@ -1,7 +1,7 @@
 'use client';
 
 import { ReactNode, useRef } from 'react';
-import html2canvas from 'html2canvas';
+import { toPng } from 'html-to-image';
 import { Download, Image as ImageIcon } from 'lucide-react';
 
 interface Props {
@@ -33,29 +33,33 @@ export default function ChartWrapper({ children, data, filename = 'chart' }: Pro
 
   const downloadPNG = async () => {
     if (!chartRef.current) return;
-    const canvas = await html2canvas(chartRef.current, { backgroundColor: '#09090b' });
-    const url = canvas.toDataURL('image/png');
-    const link = document.createElement('a');
-    link.setAttribute('href', url);
-    link.setAttribute('download', `${filename}.png`);
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
+    try {
+      const url = await toPng(chartRef.current, { backgroundColor: '#0f172a', cacheBust: true });
+      const link = document.createElement('a');
+      link.setAttribute('href', url);
+      link.setAttribute('download', `${filename}.png`);
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+    } catch (error) {
+      console.error('Failed to export PNG:', error);
+    }
   };
 
   return (
-    <div className="relative group bg-zinc-900/40 border border-zinc-800/60 rounded-2xl p-6 shadow-sm mt-2 backdrop-blur-md">
-      <div className="absolute top-4 right-4 z-10 flex gap-2 opacity-0 group-hover:opacity-100 transition-opacity duration-300">
+    <div className="relative group bg-slate-900/60 border border-slate-700/50 rounded-3xl p-6 shadow-[0_8px_30px_rgba(0,0,0,0.3)] hover:shadow-[0_12px_40px_rgba(16,185,129,0.15)] mt-2 backdrop-blur-xl transition-all duration-500 hover:border-emerald-500/30">
+      <div className="absolute inset-0 bg-gradient-to-b from-emerald-500/5 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500 rounded-3xl pointer-events-none" />
+      <div className="absolute top-4 right-4 z-10 flex gap-2 opacity-0 group-hover:opacity-100 transition-all duration-300 translate-y-[-10px] group-hover:translate-y-0">
         <button
           onClick={downloadCSV}
-          className="p-2 bg-zinc-800 hover:bg-zinc-700 text-zinc-300 rounded-lg shadow-sm border border-zinc-700 transition-colors"
+          className="p-2.5 bg-slate-800/80 hover:bg-emerald-500/20 text-slate-300 hover:text-emerald-400 rounded-xl shadow-lg border border-slate-700/50 hover:border-emerald-500/40 backdrop-blur-md transition-all duration-300 hover:scale-105 active:scale-95"
           title="Download CSV"
         >
           <Download className="w-4 h-4" />
         </button>
         <button
           onClick={downloadPNG}
-          className="p-2 bg-zinc-800 hover:bg-zinc-700 text-zinc-300 rounded-lg shadow-sm border border-zinc-700 transition-colors"
+          className="p-2.5 bg-slate-800/80 hover:bg-emerald-500/20 text-slate-300 hover:text-emerald-400 rounded-xl shadow-lg border border-slate-700/50 hover:border-emerald-500/40 backdrop-blur-md transition-all duration-300 hover:scale-105 active:scale-95"
           title="Export PNG"
         >
           <ImageIcon className="w-4 h-4" />
