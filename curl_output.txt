@@ -1,0 +1,11 @@
+HTTP/1.1 200 OK
+set-cookie: chat-session-id=44312f05-f96f-4abf-9eab-c073350ac2cd; Path=/; Expires=Wed, 23 Jun 2027 06:06:51 GMT; Max-Age=31536000; Secure; HttpOnly; SameSite=lax
+Vary: rsc, next-router-state-tree, next-router-prefetch, next-router-segment-prefetch, Accept-Encoding
+link: </_next/static/media/1b99372b3eaef0c8-s.p.1gsd1jahc5dg_.woff2>; rel=preload; as="font"; crossorigin=""; type="font/woff2", </_next/static/media/83afe278b6a6bb3c-s.p.2bn3s6zvc0dyp.woff2>; rel=preload; as="font"; crossorigin=""; type="font/woff2", </_next/static/chunks/43zluxbqdxstb.css>; rel=preload; as="style"
+X-Powered-By: Next.js
+Cache-Control: private, no-cache, no-store, max-age=0, must-revalidate
+Content-Type: text/html; charset=utf-8
+Date: Tue, 23 Jun 2026 06:06:55 GMT
+Connection: keep-alive
+Keep-Alive: timeout=5
+

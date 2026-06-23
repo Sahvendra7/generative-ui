@@ -13,7 +13,7 @@ const SUGGESTIONS = [
   { text: 'Compare customer tiers', icon: <Activity className="w-4 h-4" /> },
 ];
 
-export default function ChatClient({ initialMessages }: { initialMessages: UIMessage[] }) {
+export default function ChatClient({ initialMessages, sessionId }: { initialMessages: UIMessage[], sessionId: string }) {
   const [generateInsights, setGenerateInsights] = useState(false);
   const generateInsightsRef = useRef(false);
   
@@ -22,7 +22,7 @@ export default function ChatClient({ initialMessages }: { initialMessages: UIMes
   }, [generateInsights]);
 
   const { messages, setMessages, sendMessage, status, error } = useChat({ 
-    id: 'default-session',
+    id: sessionId,
     messages: initialMessages,
     onError: (err) => console.log('USECHAT ERROR:', err)
   });
@@ -66,10 +66,10 @@ export default function ChatClient({ initialMessages }: { initialMessages: UIMes
       fetch('/api/history', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ id: 'default-session', messages })
+        body: JSON.stringify({ id: sessionId, messages })
       }).catch(console.error);
     }
-  }, [status, messages]);
+  }, [status, messages, sessionId]);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -94,7 +94,7 @@ export default function ChatClient({ initialMessages }: { initialMessages: UIMes
     lastMessagesLength.current = 0;
     
     try {
-      await fetch('/api/history?id=default-session', { method: 'DELETE' });
+      await fetch(`/api/history?id=${sessionId}`, { method: 'DELETE' });
     } catch (error) {
       console.error('Failed to clear history:', error);
     }
